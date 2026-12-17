@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultrasound</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.pill-t{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.4);font-variant-numeric:tabular-nums;}
+.hbtns{margin-inline-start:auto;display:flex;gap:6px;}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;border-radius:20px;padding:5px 14px;font-size:.8em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,.18);}
+.prog-wrap{flex-basis:100%;background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 28px;}
+.by-line::before,.by-line::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7));}
+.by-line::after{background:linear-gradient(270deg,transparent,rgba(34,211,238,.7));}
+.by-line .by{color:#94a3b8;font-size:.85em;font-weight:500;letter-spacing:.25em;text-transform:uppercase;}
+.by-line .name{font-family:'Playfair Display',serif;font-size:1.9em;font-weight:900;letter-spacing:.03em;background:linear-gradient(135deg,#ffffff 0%,#22d3ee 60%,#0e7490 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.45));}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.toggles{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.tg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer;color:#cbd5e1;font-size:.92em;transition:border-color .2s,background .2s;}
+.tg:hover{border-color:rgba(34,211,238,.5);}
+.tg strong{display:block;color:#fff;font-weight:600;}
+.tg small{color:#94a3b8;font-size:.85em;}
+.tg input{position:absolute;opacity:0;pointer-events:none;}
+.tg .sw{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .2s;}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tg input:checked+.sw{background:linear-gradient(135deg,var(--teal),var(--teal-light));}
+.tg input:checked+.sw::after{transform:translateX(20px);}
+.tg input:focus-visible+.sw{outline:3px solid var(--teal-light);outline-offset:2px;}
+.tg:has(input:checked){border-color:var(--teal-light);background:rgba(34,211,238,.08);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.resume-box{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#fde68a;font-size:.9em;margin-bottom:22px;}
+.resume-box button{padding:7px 16px;border-radius:20px;border:0;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;}
+.resume-box .go{background:#f59e0b;color:#1c1203;}
+.resume-box .no{background:rgba(255,255,255,.12);color:#fde68a;margin-inline-start:6px;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:95px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;scroll-margin-top:calc(var(--sh,110px) + 4px);}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;scroll-margin-top:calc(var(--sh,110px) + 8px);}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-fig{border-left:4px solid var(--teal);background:#ecfeff;color:#155e75;padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-size:.9em;line-height:1.6;}
+.q-fig b{display:block;font-size:.8em;margin-bottom:2px;}
+.q-img{display:block;max-width:100%;max-height:340px;margin:0 auto 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px;}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.opt .otxt{flex:1;display:block;}
+.opt.correct .tr-o{color:#047857;}.opt.wrong .tr-o{color:#991b1b;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.tr-q,.tr-o{display:none;direction:rtl;text-align:right;}
+.tr-q{background:#fffbeb;border-right:4px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:10px 0 0 10px;margin:-6px 0 14px;font-size:.92em;line-height:1.7;font-weight:500;}
+.tr-o{color:#64748b;font-size:.88em;font-weight:400;margin-top:1px;}
+body[data-trq="1"] .tr-q{display:block;}
+body[data-tro="1"] .tr-o{display:block;}
+.tabsrow{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.tabsrow::-webkit-scrollbar{display:none;}
+.stab{padding:4px 12px;border-radius:16px;font-size:.75em;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#94a3b8;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.stab.active{background:rgba(34,211,238,.18);border-color:var(--teal-light);color:var(--teal-light);}
+.stab.warn{border-color:rgba(245,158,11,.5);color:#fcd34d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit.locked{opacity:.55;}
+.submit-hint{color:#94a3b8;font-size:.85em;margin-top:10px;}
+.un-panel{max-width:860px;margin:26px auto 0;padding:18px 20px;border-radius:18px;background:rgba(245,158,11,.1);border:1px solid #f59e0b;color:#fde68a;text-align:right;}
+.un-panel.flash{animation:flash .6s 2;}
+@keyframes flash{50%{background:rgba(245,158,11,.38);}}
+.un-title{font-weight:600;margin-bottom:6px;}
+.un-grp{font-size:.8em;color:#fbbf24;font-weight:700;margin:12px 0 6px;}
+.un-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.un-chip{padding:5px 12px;border-radius:14px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font-size:.85em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.un-chip:hover{background:#f59e0b;color:#1c1203;}
+#mapOv{position:fixed;inset:0;background:rgba(5,10,25,.75);z-index:1200;display:none;align-items:flex-end;justify-content:center;}
+#mapSheet{background:#0f1f3a;border:1px solid rgba(14,116,144,.5);border-radius:20px 20px 0 0;width:100%;max-width:860px;max-height:80vh;overflow:auto;padding:20px;color:#e2e8f0;}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:1.05em;}
+.mleg{display:flex;gap:14px;font-size:.8em;color:#94a3b8;margin:8px 0;}
+.mgrp{color:var(--teal-light);font-size:.8em;font-weight:700;margin:14px 0 8px;}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;}
+.mcell{height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#cbd5e1;font-weight:700;cursor:pointer;font-family:inherit;}
+.mcell.ok{background:rgba(16,185,129,.25);border-color:#10b981;color:#6ee7b7;}
+.mcell.no{background:rgba(239,68,68,.25);border-color:#ef4444;color:#fca5a5;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 6px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card.t{background:#ecfeff;border:2px solid #22d3ee;}
+.stat-card .num{font-size:1.8em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}.stat-card.t .num{color:#0891b2;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home,.btn-wrong{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-wrong{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover,.btn-wrong:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.rf{padding:6px 14px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:600;font-size:.85em;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.rf.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item.right{background:#f0fdf4;border-left:4px solid var(--green);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+.rev-item .yours{color:#b91c1c;font-weight:600;}
+.rev-item .right-ans{color:#047857;font-weight:600;}
+.rev-empty{color:#64748b;text-align:center;padding:14px;}
+button:focus-visible{outline:3px solid var(--teal-light);outline-offset:2px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}.sticky{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trq="0" data-tro="0">
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div><div class="pill pill-c" id="sC">✅ 0</div><div class="pill pill-w" id="sW">❌ 0</div><div class="pill pill-p" id="sP">📊 0%</div><div class="pill pill-t" id="sT">⏱ 0:00</div>
+    <div class="hbtns"><button class="hbtn" onclick="openMap()" aria-label="خريطة الأسئلة">🗺</button><button class="hbtn" onclick="goHome(true)" aria-label="الرئيسية">🏠</button></div>
+    <div class="tabsrow" id="tabsRow"></div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+<div id="startScreen">
+  <div class="start-card">
+    <span class="cross-icon">🩺</span>
+    <h1>Ultrasound</h1>
+    <p class="subtitle">FAST &amp; eFAST · Doppler · Probes &amp; Physics · Abdomen · Thyroid</p>
+    <p class="by-line"><span class="by">By</span><span class="name">Heba Zaki</span></p>
+    <div id="resumeBox"></div>
+    <p class="section-label">اختر القسم</p>
+    <div class="filter-group" id="catGroup"></div>
+    <p class="section-label">خيارات الاختبار</p>
+    <div class="toggles">
+      <label class="tg"><span><strong>🔀 لخبطة ترتيب الأسئلة</strong><small>Shuffle questions (داخل كل قسم)</small></span><input type="checkbox" id="shQ"><span class="sw"></span></label>
+      <label class="tg"><span><strong>🔁 لخبطة الاختيارات</strong><small>Shuffle answer choices</small></span><input type="checkbox" id="shO"><span class="sw"></span></label>
+    </div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+<div id="mapOv"><div id="mapSheet"></div></div>
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <div class="un-panel" id="unPanel" style="display:none"></div>
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" style="margin-top:22px">عرض النتيجة</button>
+  </div>
+  <div id="resultsBox"></div>
+</div>
+<script>
+const ALL=[
+{"cat": "mcq", "n": 1, "q": "What does FAST stand for?", "opts": ["Fast Assessment of Surgical Trauma", "Focused Assessment with Sonography for Trauma", "Focused Abdominal Scan Technique", "Full Assessment of Soft Tissue"], "c": 1, "exp": "FAST اختصار Focused Assessment with Sonography for Trauma."},
+{"cat": "mcq", "n": 2, "q": "About how long does a FAST exam take?", "opts": ["30 seconds", "2 to 5 minutes", "15 minutes", "30 minutes"], "c": 1, "exp": "فحص FAST سريع ويستغرق من 2 إلى 5 دقائق."},
+{"cat": "mcq", "n": 3, "q": "In trauma, free fluid is assumed to be what until shown otherwise?", "opts": ["Urine", "Ascites", "Blood", "Bowel contents"], "c": 2, "exp": "في حالات trauma يُعتبر أي free fluid دماً لحد ما يثبت العكس."},
+{"cat": "mcq", "n": 4, "q": "How does free fluid appear on ultrasound?", "opts": ["Bright white", "Grey", "Black", "Mixed"], "c": 2, "exp": "الـ free fluid بيظهر أسود لأنه anechoic."},
+{"cat": "mcq", "n": 5, "q": "How does bone appear on ultrasound?", "opts": ["Black", "Bright white", "Dark grey", "Invisible"], "c": 1, "exp": "العظم بيظهر أبيض ساطع لأنه بيعكس معظم الموجات."},
+{"cat": "mcq", "n": 6, "q": "Which RUQ space is the most dependent, where fluid collects first?", "opts": ["Pouch of Douglas", "Morison's pouch", "Rectovesical pouch", "Subphrenic space only"], "c": 1, "exp": "Morison's pouch هو أكثر مكان dependent في الـ RUQ فالسوائل بتتجمع فيه الأول."},
+{"cat": "mcq", "n": 7, "q": "Which probe is the usual choice for belly and pelvis?", "opts": ["Linear", "Phased array", "Curvilinear", "Endocavitary"], "c": 2, "exp": "الـ curvilinear probe هو الاختيار المعتاد للبطن والحوض."},
+{"cat": "mcq", "n": 8, "q": "Which probe fits best between the ribs?", "opts": ["Phased array", "Linear", "Curvilinear", "Any large probe"], "c": 0, "exp": "الـ phased array له footprint صغير فيدخل بين الضلوع."},
+{"cat": "mcq", "n": 9, "q": "The linear probe is often used in FAST for which area?", "opts": ["Pelvis", "Lung surface", "Right upper belly", "Liver depth"], "c": 1, "exp": "الـ linear probe بيُستخدم لفحص سطح الرئة."},
+{"cat": "mcq", "n": 10, "q": "For long axis views, the marker points toward the:", "opts": ["Patient's feet", "Patient's right", "Patient's head", "Ceiling"], "c": 2, "exp": "في الـ long axis view الـ marker بيتجه ناحية رأس المريض."},
+{"cat": "mcq", "n": 11, "q": "For cross views, the marker points toward the:", "opts": ["Patient's left", "Patient's right", "Patient's head", "Patient's feet"], "c": 1, "exp": "في الـ cross view الـ marker بيتجه ناحية يمين المريض."},
+{"cat": "mcq", "n": 12, "q": "What starting depth is suggested for FAST?", "opts": ["5 to 8 cm", "10 cm", "15 to 20 cm", "30 cm"], "c": 2, "exp": "العمق المقترح للبداية في FAST هو 15 إلى 20 cm."},
+{"cat": "mcq", "n": 13, "q": "Which window do many teams scan first?", "opts": ["Pelvis", "Lungs", "RUQ", "LUQ"], "c": 2, "exp": "فرق كثيرة بتبدأ بنافذة الـ RUQ."},
+{"cat": "mcq", "n": 14, "q": "The subxiphoid window looks at the:", "opts": ["Spleen", "Heart", "Bladder", "Lung"], "c": 1, "exp": "الـ subxiphoid window بتعرض القلب."},
+{"cat": "mcq", "n": 15, "q": "Where is the probe placed for the pelvic view?", "opts": ["Just above the pubic bone", "Under the breastbone", "Left lower ribs", "Mid-chest"], "c": 0, "exp": "في الـ pelvic view الـ probe بيتحط فوق الـ pubic bone مباشرة."},
+{"cat": "mcq", "n": 16, "q": "Fluid behind the bladder in women is in the:", "opts": ["Morison's pouch", "Pouch of Douglas", "Pleural space", "Pericardial sac"], "c": 1, "exp": "السائل خلف المثانة عند السيدات بيكون في Pouch of Douglas."},
+{"cat": "mcq", "n": 17, "q": "A black ring around the outside of the heart muscle is a:", "opts": ["Normal finding", "Pericardial effusion", "Pneumothorax", "Pleural line"], "c": 1, "exp": "الحلقة السوداء حول عضلة القلب من بره معناها pericardial effusion."},
+{"cat": "mcq", "n": 18, "q": "Large pericardial effusion plus shock may mean:", "opts": ["Ascites", "Hemothorax", "Tamponade", "Cirrhosis"], "c": 2, "exp": "effusion كبير مع shock قد يعني tamponade."},
+{"cat": "mcq", "n": 19, "q": "eFAST adds which region to FAST?", "opts": ["Neck", "Lungs", "Pelvis", "Spine"], "c": 1, "exp": "eFAST بيضيف فحص الرئتين."},
+{"cat": "mcq", "n": 20, "q": "Normal lung on M-mode gives which pattern?", "opts": ["Barcode", "Seashore", "Stairs", "Waves only"], "c": 1, "exp": "الرئة الطبيعية على M-mode بتدي seashore pattern."},
+{"cat": "mcq", "n": 21, "q": "Which M-mode pattern suggests pneumothorax?", "opts": ["Seashore", "Barcode", "Sandy beach", "Honeycomb"], "c": 1, "exp": "الـ barcode pattern بيشير إلى pneumothorax."},
+{"cat": "mcq", "n": 22, "q": "Hemothorax appears as black space above the:", "opts": ["Heart", "Liver tip", "Diaphragm", "Bladder"], "c": 2, "exp": "الـ hemothorax بيظهر كمساحة سوداء فوق الـ diaphragm."},
+{"cat": "mcq", "n": 23, "q": "A negative FAST in a patient who looks very ill means:", "opts": ["Discharge", "Repeat it or get more imaging", "Stop all care", "Ignore symptoms"], "c": 1, "exp": "لو المريض حالته سيئة و FAST سلبي لازم نكرر الفحص أو نعمل imaging أكتر."},
+{"cat": "mcq", "n": 24, "q": "Which structure can look like free fluid?", "opts": ["Gallbladder", "Bone", "Rib shadow", "Skin"], "c": 0, "exp": "الـ gallbladder مليان سائل فممكن يشبه الـ free fluid."},
+{"cat": "mcq", "n": 25, "q": "Gain set too low makes organs look:", "opts": ["Too bright", "Black", "Normal", "Double"], "c": 1, "exp": "الـ gain المنخفض جداً بيخلي الأعضاء تظهر سوداء."},
+{"cat": "mcq", "n": 26, "q": "Blood flow (volume) tells us:", "opts": ["How fast blood moves", "How much blood moves per unit time", "Vessel wall thickness", "Heart rate"], "c": 1, "exp": "الـ volume flow هو كمية الدم المتحركة في وحدة الزمن."},
+{"cat": "mcq", "n": 27, "q": "Velocity is measured in:", "opts": ["mL/min", "cm/s", "mmHg", "Hz only"], "c": 1, "exp": "الـ velocity بتتقاس بوحدة cm/s."},
+{"cat": "mcq", "n": 28, "q": "Which unit is used for flow volume?", "opts": ["mL/min", "cm/s", "dB", "MHz"], "c": 0, "exp": "الـ flow volume وحدته mL/min."},
+{"cat": "mcq", "n": 29, "q": "Laminar flow consists of:", "opts": ["Chaotic swirls", "Smooth parallel layers", "Reversed flow only", "No movement"], "c": 1, "exp": "الـ laminar flow عبارة عن طبقات ناعمة متوازية."},
+{"cat": "mcq", "n": 30, "q": "Turbulent flow shows blood moving:", "opts": ["In ordered layers", "At different speeds and directions", "Perfectly uniform", "Only forward slowly"], "c": 1, "exp": "في الـ turbulent flow الدم بيتحرك بسرعات واتجاهات مختلفة."},
+{"cat": "mcq", "n": 31, "q": "Turbulence perceived as sound is called a:", "opts": ["Bruit", "Echo", "Artifact", "Shadow"], "c": 0, "exp": "الـ turbulence لما يتسمع كصوت اسمه bruit."},
+{"cat": "mcq", "n": 32, "q": "Vascular stenosis means:", "opts": ["Vessel widening", "Narrowing of the lumen", "Vessel rupture", "Clot in the heart"], "c": 1, "exp": "الـ stenosis معناها ضيق في lumen الوعاء."},
+{"cat": "mcq", "n": 33, "q": "Parabolic laminar flow occurs in:", "opts": ["Larger arteries", "Smaller arteries", "Only veins", "Only the aorta"], "c": 1, "exp": "الـ parabolic laminar flow بيحدث في الشرايين الأصغر."},
+{"cat": "mcq", "n": 34, "q": "Plug laminar flow is characterized by:", "opts": ["Same velocity across the vessel", "Slow center, fast edges", "Chaotic flow", "No flow"], "c": 0, "exp": "الـ plug flow فيه السرعة متساوية على عرض الوعاء."},
+{"cat": "mcq", "n": 35, "q": "The Doppler shift is a change in:", "opts": ["Amplitude of the image", "Frequency of sound from a moving object", "Probe size", "Depth setting"], "c": 1, "exp": "الـ Doppler shift هو تغير في تردد الصوت المنعكس من جسم متحرك."},
+{"cat": "mcq", "n": 36, "q": "Flow toward the transducer gives:", "opts": ["Negative shift", "Positive shift", "No shift", "Random shift"], "c": 1, "exp": "التدفق ناحية الـ transducer بيدي positive shift."},
+{"cat": "mcq", "n": 37, "q": "Flow away from the transducer gives a reflected frequency that is:", "opts": ["Higher", "Lower", "Unchanged", "Doubled"], "c": 1, "exp": "التدفق بعيداً عن الـ transducer بيرجع بتردد أقل."},
+{"cat": "mcq", "n": 38, "q": "Most Doppler systems are:", "opts": ["Uni-directional", "Bi-directional", "Non-directional", "Static"], "c": 1, "exp": "معظم أجهزة Doppler بتكون bi-directional."},
+{"cat": "mcq", "n": 39, "q": "The two primary types of Doppler imaging are:", "opts": ["Color and spectral wave Doppler", "A-mode and B-mode", "FAST and eFAST", "Linear and sector"], "c": 0, "exp": "النوعين الأساسيين هما color و spectral wave Doppler."},
+{"cat": "mcq", "n": 40, "q": "The color box defines:", "opts": ["Probe frequency", "Region where Doppler processing is applied", "Image depth", "Gain level"], "c": 1, "exp": "الـ color box بيحدد المنطقة اللي بيتطبق فيها Doppler processing."},
+{"cat": "mcq", "n": 41, "q": "Autocorrelation provides:", "opts": ["Average velocity estimates for the color map", "Bone density", "Probe orientation", "Gel thickness"], "c": 0, "exp": "الـ autocorrelation بيدي تقديرات متوسط السرعة للـ color map."},
+{"cat": "mcq", "n": 42, "q": "A color map acts as:", "opts": ["A translation guide from Doppler data to colors", "A depth ruler", "A gain control", "A probe marker"], "c": 0, "exp": "الـ color map بيترجم بيانات Doppler إلى ألوان."},
+{"cat": "mcq", "n": 43, "q": "In the velocity color map, black means:", "opts": ["Highest velocity", "No Doppler shift", "Turbulence", "Artifact"], "c": 1, "exp": "اللون الأسود في velocity map معناه مفيش Doppler shift."},
+{"cat": "mcq", "n": 44, "q": "Variance mode is useful for showing:", "opts": ["Bone", "Turbulent flow", "Probe angle", "Skin depth"], "c": 1, "exp": "الـ variance mode مفيد في إظهار الـ turbulent flow."},
+{"cat": "mcq", "n": 45, "q": "Pulsed wave Doppler allows sampling at:", "opts": ["All depths at once", "A specific depth", "Only the skin", "No depth"], "c": 1, "exp": "الـ pulsed wave بيسمح بأخذ العينة من عمق محدد."},
+{"cat": "mcq", "n": 46, "q": "Continuous wave Doppler:", "opts": ["Transmits and listens continuously", "Uses short pulses", "Gives range resolution", "Cannot detect flow"], "c": 0, "exp": "الـ continuous wave بيرسل ويستقبل باستمرار."},
+{"cat": "mcq", "n": 47, "q": "Which technique detects very high velocities best?", "opts": ["Continuous wave", "Pulsed wave", "Neither", "M-mode"], "c": 0, "exp": "الـ continuous wave هو الأفضل لقياس السرعات العالية جداً."},
+{"cat": "mcq", "n": 48, "q": "Which technique can alias?", "opts": ["Pulsed wave", "Continuous wave", "Both never", "Neither"], "c": 0, "exp": "الـ pulsed wave هو اللي ممكن يحصل فيه aliasing."},
+{"cat": "mcq", "n": 49, "q": "Color Doppler needs precise spatial information, so it uses:", "opts": ["Continuous wave", "Pulsed wave", "Neither", "A-mode"], "c": 1, "exp": "الـ color Doppler محتاج معلومات مكانية دقيقة فبيستخدم pulsed wave."},
+{"cat": "mcq", "n": 50, "q": "A suitable choice for a stenotic aortic valve is:", "opts": ["Pulsed wave", "Continuous wave", "Linear probe only", "M-mode"], "c": 1, "exp": "الـ aortic stenosis سرعاته عالية فالمناسب له continuous wave."},
+{"cat": "mcq", "n": 51, "q": "Ultrasound is defined as sound with a frequency greater than:", "opts": ["20 Hz", "2,000 Hz", "20,000 Hz", "200,000 Hz"], "c": 2, "exp": "الـ ultrasound هو صوت تردده أعلى من 20,000 Hz."},
+{"cat": "mcq", "n": 52, "q": "Which frequency range is typical for diagnostic ultrasound?", "opts": ["20 to 20,000 Hz", "1 to 20 MHz", "50 to 100 MHz", "20 to 200 kHz"], "c": 1, "exp": "التردد التشخيصي المعتاد من 1 إلى 20 MHz."},
+{"cat": "mcq", "n": 53, "q": "The speed of ultrasound in soft tissue at 37°C is about:", "opts": ["330 m/s", "960 m/s", "1,200 m/s", "1,540 m/s"], "c": 3, "exp": "سرعة الـ ultrasound في soft tissue حوالي 1,540 m/s."},
+{"cat": "mcq", "n": 54, "q": "SONAR stands for:", "opts": ["Sound navigation ranging", "Sound navigation and radiation", "Sonic non-acoustic ranging", "Sound node analysis and reflection"], "c": 0, "exp": "SONAR اختصار Sound navigation and ranging."},
+{"cat": "mcq", "n": 55, "q": "Why is ultrasound the preferred modality in obstetrics?", "opts": ["It penetrates bone better than other modalities", "It does not use ionizing radiation", "It needs no transducer", "It produces only still images"], "c": 1, "exp": "الـ ultrasound مفضل في الحمل لأنه لا يستخدم ionizing radiation."},
+{"cat": "mcq", "n": 56, "q": "The piezoelectric crystals in a transducer:", "opts": ["Dampen the vibrations of the probe", "Store patient images", "Convert electrical energy into sound waves and echoes back into electrical energy", "Protect the internal components of the probe"], "c": 2, "exp": "الـ piezoelectric crystals بتحول الطاقة الكهربائية لموجات صوتية والأصداء لطاقة كهربائية."},
+{"cat": "mcq", "n": 57, "q": "The function of the matching layer is to:", "opts": ["Improve the transmission of sound into the body", "Dampen crystal vibrations", "Amplify returning echoes", "Convert analog signals to digital"], "c": 0, "exp": "الـ matching layer بتحسن انتقال الصوت إلى داخل الجسم."},
+{"cat": "mcq", "n": 58, "q": "The backing material of the transducer:", "opts": ["Focuses the beam on deep organs", "Stores the images", "Generates the ultrasound pulse", "Dampens the vibrations of the piezoelectric crystals"], "c": 3, "exp": "الـ backing material بتخمد اهتزازات الـ piezoelectric crystals."},
+{"cat": "mcq", "n": 59, "q": "The pulser:", "opts": ["Amplifies and processes returning echoes", "Sends electrical pulses to the transducer to create sound waves", "Converts the processed signals into a visual image", "Stores images and patient data"], "c": 1, "exp": "الـ pulser بيرسل نبضات كهربائية للـ transducer لتوليد الموجات."},
+{"cat": "mcq", "n": 60, "q": "The processor (scan converter) is responsible for:", "opts": ["Storing patient data", "Amplifying returning echoes", "Converting analog signals to digital signals", "Generating the sound pulse"], "c": 2, "exp": "الـ processor (scan converter) بيحول الإشارات الـ analog إلى digital."},
+{"cat": "mcq", "n": 61, "q": "B-mode (grayscale) imaging displays:", "opts": ["The brightness of returning echoes to show anatomical structures", "The speed and direction of blood flow", "Only moving structures along a single line", "Blood flow as color overlays only"], "c": 0, "exp": "الـ B-mode بيعرض سطوع الأصداء الراجعة لإظهار التشريح."},
+{"cat": "mcq", "n": 62, "q": "Doppler imaging assesses blood flow by measuring:", "opts": ["The brightness of reflected echoes", "The thickness of the vessel wall", "The temperature of the tissue", "The change in frequency of sound waves reflected from moving red blood cells"], "c": 3, "exp": "الـ Doppler بيقيس تغير تردد الموجات المنعكسة من RBCs المتحركة."},
+{"cat": "mcq", "n": 63, "q": "High-frequency transducers (10–15 MHz) are best suited for:", "opts": ["Deep abdominal structures", "Superficial structures, because of excellent resolution but limited depth", "Deep structures, because of better penetration", "Cardiac imaging only"], "c": 1, "exp": "التردد العالي resolution ممتازة لكن عمقه محدود فيناسب التراكيب السطحية."},
+{"cat": "mcq", "n": 64, "q": "Which statement about frequency and penetration is correct?", "opts": ["Higher frequency penetrates deeper", "Frequency does not affect penetration", "Lower frequency penetrates deeper", "Attenuation is inversely related to frequency"], "c": 2, "exp": "التردد الأقل بيخترق لعمق أكبر."},
+{"cat": "mcq", "n": 65, "q": "Compared with a 3 MHz transducer, a 12 MHz transducer has:", "opts": ["Very good resolution but cannot penetrate very deep", "Poorer resolution but deeper penetration", "Both poorer resolution and poorer penetration", "Identical resolution and penetration"], "c": 0, "exp": "الـ 12 MHz بيدي resolution جيدة جداً لكن لا يخترق بعمق."},
+{"cat": "mcq", "n": 66, "q": "Which transducer is known as the \"abdominal probe\"?", "opts": ["Linear array", "Phased array", "Linear and phased arrays equally", "Convex (curvilinear) array"], "c": 3, "exp": "الـ convex (curvilinear) هو المعروف بالـ abdominal probe."},
+{"cat": "mcq", "n": 67, "q": "Which pairing of transducer and use is correct?", "opts": ["Linear: cardiac probe", "Phased array: cardiac probe; linear: vascular probe", "Convex: vascular probe", "Phased array: abdominal probe"], "c": 1, "exp": "الـ phased array للقلب والـ linear للأوعية."},
+{"cat": "mcq", "n": 68, "q": "Which frequency is most appropriate for scanning a large patient?", "opts": ["High frequency, for better resolution", "Any frequency, since size does not matter", "Low frequency, for deeper penetration", "High frequency, for deeper penetration"], "c": 2, "exp": "المريض الكبير محتاج تردد منخفض لاختراق أعمق."},
+{"cat": "mcq", "n": 69, "q": "In the sagittal plane, the probe indicator points toward the patient's:", "opts": ["Head", "Right side", "Left side", "Feet"], "c": 0, "exp": "في الـ sagittal plane المؤشر بيتجه ناحية الرأس."},
+{"cat": "mcq", "n": 70, "q": "In the transverse plane, the probe indicator points toward the patient's:", "opts": ["Head", "Feet", "Left side", "Right side"], "c": 3, "exp": "في الـ transverse plane المؤشر بيتجه ناحية يمين المريض."},
+{"cat": "mcq", "n": 71, "q": "Gain is the strength of the returning echoes. A common error among novices is:", "opts": ["Under-gaining the image", "Over-gaining the image", "Setting the depth too shallow", "Using too low a frequency"], "c": 1, "exp": "الخطأ الشائع عند المبتدئين هو over-gaining."},
+{"cat": "mcq", "n": 72, "q": "A structure that is less echogenic than the surrounding tissue is described as:", "opts": ["Hyperechoic", "Anechoic", "Hypoechoic", "Devoid of echoes"], "c": 2, "exp": "التركيب الأقل echogenicity من اللي حواليه اسمه hypoechoic."},
+{"cat": "mcq", "n": 73, "q": "Posterior acoustic enhancement occurs when sound passes through:", "opts": ["Low-attenuating tissue, which enhances echoes behind it", "High-attenuating tissue, which diminishes echoes behind it", "Gas, which scatters the beam", "A boundary between tissues of equal propagation speed"], "c": 0, "exp": "الـ enhancement بيحصل لما الصوت يعدي من نسيج low-attenuating."},
+{"cat": "mcq", "n": 74, "q": "Which artifact appears as recurrent bright arcs at equidistant intervals from the transducer?", "opts": ["Refraction", "Gas scatter", "Acoustic shadowing", "Reverberation"], "c": 3, "exp": "الـ reverberation بيظهر كأقواس ساطعة متكررة على مسافات متساوية."},
+{"cat": "mcq", "n": 75, "q": "Which structures are examined through the intercostal approach in the lecture?", "opts": ["Left lobe of the liver and pancreas", "Gallbladder and portal vein", "Urinary bladder and prostate", "Appendix and colon"], "c": 1, "exp": "الـ intercostal approach بيفحص الـ gallbladder والـ portal vein."},
+{"cat": "mcq", "n": 76, "q": "The right flank window is used to scan the:", "opts": ["Spleen", "Pancreas", "Right kidney", "Appendix"], "c": 2, "exp": "نافذة الـ right flank لفحص الكلية اليمنى."},
+{"cat": "mcq", "n": 77, "q": "The left upper quadrant window is used to scan the:", "opts": ["Spleen", "Urinary bladder", "Appendix", "Gallbladder"], "c": 0, "exp": "نافذة الـ LUQ لفحص الـ spleen."},
+{"cat": "mcq", "n": 78, "q": "The right iliac fossa window is used to look for the:", "opts": ["Right kidney", "Aorta", "Spleen", "Appendix"], "c": 3, "exp": "نافذة الـ right iliac fossa للبحث عن الـ appendix."},
+{"cat": "mcq", "n": 79, "q": "The retroperitoneal view is used to visualize:", "opts": ["The urinary bladder and ovaries", "The IVC and aorta", "The gallbladder", "The left kidney only"], "c": 1, "exp": "الـ retroperitoneal view لرؤية IVC والـ aorta."},
+{"cat": "mcq", "n": 80, "q": "In the female pelvic window, which structures are scanned?", "opts": ["Pancreas and spleen", "Right kidney and liver", "Urinary bladder, uterus and ovaries", "Appendix and small bowel"], "c": 2, "exp": "الـ female pelvic window بتفحص المثانة والرحم والمبايض."},
+{"cat": "mcq", "n": 81, "q": "In the peritoneal cavity view, what is the typical finding highlighted?", "opts": ["Ascites (free fluid)", "Haustration", "A normal appendix", "The hepatic vein"], "c": 0, "exp": "أبرز finding في الـ peritoneal cavity هو ascites."},
+{"cat": "mcq", "n": 82, "q": "Haustration is a feature of the:", "opts": ["Small bowel", "Gallbladder", "Pancreas", "Normal colon"], "c": 3, "exp": "الـ haustration من مميزات الـ colon الطبيعي."},
+{"cat": "mcq", "n": 83, "q": "The subcostal sweep is used to demonstrate the:", "opts": ["Right kidney only", "Right lobe of the liver, the gallbladder (short axis) and the portal vein", "Urinary bladder", "Appendix"], "c": 1, "exp": "الـ subcostal sweep بيوضح الفص الأيمن للكبد والـ gallbladder (short axis) والـ portal vein."},
+{"cat": "mcq", "n": 84, "q": "The longitudinal plane corresponds to the:", "opts": ["Transverse plane", "Coronal plane only", "Long axis of the body", "Short axis of the gallbladder"], "c": 2, "exp": "الـ longitudinal plane هو الـ long axis للجسم."},
+{"cat": "mcq", "n": 85, "q": "Which is NOT listed as a clinical application of small parts ultrasound?", "opts": ["Scrotum", "Salivary glands", "Breast", "Liver"], "c": 3, "exp": "الـ liver ليس من تطبيقات small parts ultrasound."},
+{"cat": "mcq", "n": 86, "q": "On ultrasound, the normal thyroid appears:", "opts": ["Fine and homogeneous, more echogenic than the adjacent muscles", "Anechoic, with posterior enhancement", "Hypoechoic compared with the adjacent muscles", "Heterogeneous, with multiple calcifications"], "c": 0, "exp": "الـ thyroid الطبيعية homogeneous وأكثر echogenicity من العضلات المجاورة."},
+{"cat": "mcq", "n": 87, "q": "The average size of each thyroid lobe is:", "opts": ["Length 1–2 cm, AP 4–5 cm", "Length 4–5 cm, AP 1.5–2.5 cm", "Length 8–10 cm, AP 5 cm", "Length 2 cm, AP 2 cm"], "c": 1, "exp": "متوسط الفص: الطول 4–5 cm و AP من 1.5–2.5 cm."},
+{"cat": "mcq", "n": 88, "q": "Which is a risk factor for malignant transformation of a thyroid nodule?", "opts": ["Old age", "Female gender", "Prior radiation exposure", "A soft, mobile nodule"], "c": 2, "exp": "التعرض السابق للإشعاع risk factor للتحول الخبيث."},
+{"cat": "mcq", "n": 89, "q": "Which ultrasound feature suggests malignancy?", "opts": ["Anechoic echogenicity", "Peripheral vascularity", "Presence of a halo sign", "Hypoechogenicity"], "c": 3, "exp": "الـ hypoechogenicity من علامات الاشتباه في الخبث."},
+{"cat": "mcq", "n": 90, "q": "The halo sign (a hypoechoic or anechoic rim around the nodule) suggests:", "opts": ["Benignity when present, and malignancy when absent", "Malignancy when present", "A cyst, whether present or absent", "Thyroiditis"], "c": 0, "exp": "وجود الـ halo sign يشير للحميد وغيابه للخبيث."},
+{"cat": "mcq", "n": 91, "q": "Which calcification pattern suggests malignancy?", "opts": ["Peripheral \"egg-shell\" calcification", "Punctate echogenic foci without acoustic shadowing", "Large coarse calcification with shadowing", "No calcification"], "c": 1, "exp": "الـ punctate echogenic foci بدون shadowing تشير للخبث."},
+{"cat": "mcq", "n": 92, "q": "Regarding nodule composition:", "opts": ["Completely solid suggests benignity", "Composition is not useful", "Not completely solid (cystic or septated) suggests benignity, and completely solid suggests malignancy", "Cystic composition suggests malignancy"], "c": 2, "exp": "العقدة غير المصمتة تماماً تشير للحميد والمصمتة تماماً للخبيث."},
+{"cat": "mcq", "n": 93, "q": "Which vascularity pattern suggests a malignant nodule?", "opts": ["Peripheral vascularity", "Absent flow only", "Reduced flow in the surrounding gland", "Intranodal vascularity"], "c": 3, "exp": "الـ intranodal vascularity تشير لعقدة خبيثة."},
+{"cat": "mcq", "n": 94, "q": "In the Doppler classification of nodular lesions, Type II means:", "opts": ["Peri-nodular blood flow", "Absence of blood flow", "Mild intra-nodular blood flow", "Marked intra-nodular blood flow"], "c": 0, "exp": "Type II معناه peri-nodular blood flow."},
+{"cat": "mcq", "n": 95, "q": "In the TI-RADS system shown, a total of 7 points or more corresponds to:", "opts": ["TR1 (benign)", "TR5 (highly suspicious)", "TR2 (not suspicious)", "TR3 (mildly suspicious)"], "c": 1, "exp": "7 نقاط أو أكثر = TR5 (highly suspicious)."},
+{"cat": "mcq", "n": 96, "q": "Regarding goitre:", "opts": ["It always causes hyperthyroidism", "It means shrinkage of the gland", "Euthyroid goitre is the most common type, and iodine deficiency is usually the cause", "It never occurs in physiologic states such as pregnancy"], "c": 2, "exp": "الـ euthyroid goitre هو الأشيع وغالباً بسبب iodine deficiency."},
+{"cat": "mcq", "n": 97, "q": "Adenomatous (colloid) nodules are:", "opts": ["True malignant neoplasms", "Rare solid tumors", "Hot nodules with no cystic change", "The most common type of thyroid nodule, representing zones of hyperplasia with cystic components"], "c": 3, "exp": "الـ colloid nodules هي الأشيع وتمثل مناطق hyperplasia بمكونات cystic."},
+{"cat": "mcq", "n": 98, "q": "How can a small solid adenoma be distinguished from a cyst?", "opts": ["A solid lesion will not show posterior acoustic enhancement", "A solid lesion always shows posterior acoustic enhancement", "A solid lesion is always anechoic", "They cannot be distinguished by ultrasound"], "c": 0, "exp": "العقدة الـ solid لا تظهر posterior acoustic enhancement."},
+{"cat": "mcq", "n": 99, "q": "A thyroid cyst on ultrasound is typically:", "opts": ["Hyperechoic with posterior shadowing", "Round or oval, anechoic, with increased through-transmission and edge shadowing", "Irregular and solid", "Hypoechoic with intranodal flow"], "c": 1, "exp": "الـ cyst دائري أو بيضاوي anechoic مع through-transmission و edge shadowing."},
+{"cat": "mcq", "n": 100, "q": "Thyroiditis on ultrasound typically shows:", "opts": ["A small gland with increased echogenicity", "A solitary well-defined hyperechoic mass", "A diffusely enlarged gland with decreased echogenicity and a heterogeneous pattern", "A purely anechoic gland"], "c": 2, "exp": "الـ thyroiditis: تضخم منتشر مع نقص echogenicity ونمط heterogeneous."},
+{"cat": "essay", "n": 1, "q": "Explain how the transducer produces an ultrasound image, including the role of the piezoelectric crystals.", "a": "The piezoelectric crystals convert electrical energy into sound waves and send them into the body. The echoes return to the same crystals, which convert them back into electrical signals that the machine turns into an image.", "exp": "الـ piezoelectric crystals بتحول الطاقة الكهربائية إلى موجات صوتية وترسلها داخل الجسم. الأصداء بترجع لنفس الـ crystals فتحولها لإشارات كهربائية والجهاز يحولها إلى صورة."},
+{"cat": "essay", "n": 2, "q": "Why is ultrasound preferred over X-ray or CT in pregnancy, and which specialties use it?", "a": "It is non-invasive and uses no ionizing radiation, so it is safe for the fetus. It is used in obstetrics and gynecology, cardiology, abdominal, vascular and musculoskeletal imaging.", "exp": "هو non-invasive ولا يستخدم ionizing radiation فهو آمن للجنين. بيُستخدم في obstetrics و gynecology و cardiology وتصوير abdominal و vascular و musculoskeletal."},
+{"cat": "essay", "n": 3, "q": "How does patient size affect the choice of probe frequency, and why?", "a": "Small patients need high frequency, which gives better detail but less penetration. Large patients need low frequency, which penetrates deeper but gives less detail.", "exp": "المرضى الصغار محتاجين تردد عالي يدي تفاصيل أفضل لكن اختراق أقل. المرضى الكبار محتاجين تردد منخفض يخترق أعمق لكن بتفاصيل أقل."},
+{"cat": "essay", "n": 4, "q": "List the organs that can be examined with abdominal ultrasound and the purpose of the machine.", "a": "The machine examines internal organs: heart and blood vessels, liver, gallbladder, spleen, pancreas, kidneys, bladder, and the uterus and fetus in pregnancy.", "exp": "الجهاز بيفحص الأعضاء الداخلية: القلب والأوعية الدموية، الكبد، gallbladder، الطحال، البنكرياس، الكليتين، المثانة، والرحم والجنين أثناء الحمل."},
+{"cat": "essay", "n": 5, "q": "Describe the normal ultrasound appearance and average lobe size of the thyroid.", "a": "It has a fine, homogeneous echotexture, more echogenic than nearby muscle, with a thin echogenic capsule. Each lobe is about 4 to 5 cm long and 1.5 to 2.5 cm anteroposterior, joined by the isthmus.", "exp": "لها echotexture ناعم ومتجانس، أكثر echogenicity من العضلة المجاورة، مع capsule رفيعة echogenic. طول كل فص حوالي 4 إلى 5 cm و anteroposterior من 1.5 إلى 2.5 cm، ويتصل الفصان بالـ isthmus."},
+{"cat": "essay", "n": 6, "q": "Explain the four Colors Doppler patterns used for thyroid nodules.", "a": "Type I has no blood flow, Type II has peri-nodular flow, Type III has mild intra-nodular flow, and Type IV has marked intra-nodular flow.", "exp": "Type I لا يوجد تدفق دم، Type II تدفق peri-nodular، Type III تدفق intra-nodular خفيف، Type IV تدفق intra-nodular واضح."},
+{"cat": "essay", "n": 7, "q": "List the risk factors that increase the chance of malignant transformation in a thyroid nodule.", "a": "Young age, male gender, rapid increase in size, hard and fixed nodules, regional metastatic nodes, and prior radiation exposure.", "exp": "صغر السن، الذكور، الزيادة السريعة في الحجم، العقد الصلبة والثابتة، metastatic nodes في المنطقة، والتعرض السابق للإشعاع."},
+{"cat": "essay", "n": 8, "q": "Compare laminar and turbulent blood flow, and explain why turbulence can be heard as a bruit.", "a": "Laminar flow is smooth, parallel and silent in healthy vessels. Turbulent flow is disordered at different speeds and directions, often at a stenosis, and it is perceived as sound called a bruit.", "exp": "الـ laminar flow ناعم ومتوازي وصامت في الأوعية السليمة. الـ turbulent flow مضطرب بسرعات واتجاهات مختلفة، غالباً عند stenosis، وبيتسمع كصوت اسمه bruit."},
+{"cat": "essay", "n": 9, "q": "What are the purpose and key limitations of a FAST exam?", "a": "FAST is a quick bedside check for free fluid, taking 2 to 5 minutes. It cannot show which organ is injured, cannot reliably find small bleeds, and a negative scan does not rule out injury.", "exp": "FAST فحص سريع بجانب السرير للبحث عن free fluid ويستغرق من 2 إلى 5 دقائق. لا يحدد العضو المصاب، ولا يكتشف النزيف البسيط بشكل موثوق، والنتيجة السلبية لا تستبعد الإصابة."},
+{"cat": "essay", "n": 10, "q": "Explain the seashore and barcode signs and what a pneumothorax shows on eFAST.", "a": "On M-mode, normal lung gives the seashore pattern with lung sliding. Pneumothorax gives the barcode pattern, with no lung sliding on the affected side.", "exp": "الرئة الطبيعية على M-mode بتدي seashore pattern مع lung sliding. الـ pneumothorax بيدي barcode pattern مع غياب lung sliding في الناحية المصابة."}
+];
+const CATS={mcq:"MCQ",essay:"أسئلة مقالي"},KEY="us-quiz-v1",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sel="all",st=null,timer=null;
+const pool=()=>ALL.map((q,i)=>i).filter(i=>sel==="all"||ALL[i].cat===sel);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function drop(){try{localStorage.removeItem(KEY);}catch(e){}}
+function drawCats(){
+  $("catGroup").innerHTML=["all",...Object.keys(CATS)].map(k=>`<button class="filter-btn ${k===sel?"active":""}" data-k="${k}">${k==="all"?"الكل":CATS[k]} (${k==="all"?ALL.length:ALL.filter(q=>q.cat===k).length})</button>`).join("");
+  $("catGroup").querySelectorAll("button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;drawCats();});
+  $("qCount").textContent=pool().length;
+}
+function drawResume(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  $("resumeBox").innerHTML=s?`<div class="resume-box"><span>عندك اختبار لم يكتمل (${Object.keys(s.ans).length}/${s.order.length})</span><span><button class="go">أكمل</button><button class="no">امسح</button></span></div>`:"";
+  if(s){$("resumeBox").querySelector(".go").onclick=()=>{st=s;open_();};$("resumeBox").querySelector(".no").onclick=()=>{drop();drawResume();};}
+}
+function startQuiz(ids){
+  let order=Array.isArray(ids)?ids.slice():pool();
+  if($("shQ").checked)order=Object.keys(CATS).flatMap(k=>mix(order.filter(i=>ALL[i].cat===k)));
+  const perm={};order.forEach(i=>{const q=ALL[i];if(q.opts){perm[i]=q.opts.map((_,j)=>j);if($("shO").checked)mix(perm[i]);}});
+  st={order,perm,ans:{},ok:{},sec:0};save();open_();
+}
+function open_(){
+  $("startScreen").style.display="none";$("quizWrapper").style.display="block";$("stickyBar").style.display="";
+  $("resultsBox").style.display="none";$("cardsContainer").style.display="";$("submitBtn").parentNode.style.display="";$("unPanel").style.display="none";
+  let last="",h="";
+  st.order.forEach(i=>{
+    const q=ALL[i];
+    if(q.cat!==last){last=q.cat;h+=`<div class="sec-hdr" id="sec-${q.cat}"><span class="line r"></span><span class="lbl">${CATS[q.cat]}</span><span class="line"></span></div>`;}
+    h+=`<div class="q-card" id="c${i}"><div class="q-header"><span class="q-num">${q.n}</span><span class="cat-tag">${CATS[q.cat]}</span></div><div class="q-text" dir="ltr">${esc(q.q)}</div><div class="opts" dir="ltr">`;
+    if(q.cat==="essay")h+=`<textarea class="opt" rows="4" style="width:100%;resize:vertical;cursor:text" placeholder="Write your answer..."></textarea><button class="opt show" data-letter="👁">Show model answer</button></div><div class="q-feedback"></div></div>`;
+    else h+=st.perm[i].map((j,k)=>`<button class="opt" data-letter="${"ABCD"[k]}" data-j="${j}"><span class="otxt">${esc(q.opts[j])}</span></button>`).join("")+`</div><div class="q-feedback" dir="rtl"></div></div>`;
+  });
+  $("cardsContainer").innerHTML=h;
+  st.order.forEach(i=>{
+    const c=$("c"+i);
+    if(ALL[i].cat==="essay"){
+      const t=c.querySelector("textarea");t.value=(st.text||{})[i]||"";
+      t.oninput=()=>{(st.text=st.text||{})[i]=t.value;save();};
+      c.querySelector(".show").onclick=()=>model(i);
+      if(i in st.ans)model(i);
+    }else{
+      c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(i in st.ans)return;st.ans[i]=+b.dataset.j;st.ok[i]=st.ans[i]===ALL[i].c;save();paint(i);stats();});
+      if(i in st.ans)paint(i);
+    }
+  });
+  $("tabsRow").innerHTML=[...new Set(st.order.map(i=>ALL[i].cat))].map(k=>`<button class="stab" data-k="${k}">${CATS[k]}</button>`).join("");
+  $("tabsRow").querySelectorAll("button").forEach(b=>b.onclick=()=>$("sec-"+b.dataset.k).scrollIntoView({behavior:"smooth"}));
+  clearInterval(timer);timer=setInterval(()=>{st.sec++;clock();if(st.sec%5===0)save();},1000);
+  stats();clock();
+  const h_=$("stickyBar").offsetHeight;document.documentElement.style.setProperty("--sh",h_+"px");$("quizWrapper").style.paddingTop=h_+"px";
+  scrollTo(0,0);
+}
+function paint(i){
+  const q=ALL[i],c=$("c"+i),f=c.querySelector(".q-feedback"),ok=st.ok[i];
+  c.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const j=+b.dataset.j;if(j===q.c)b.classList.add("correct");else if(j===st.ans[i])b.classList.add("wrong");});
+  c.classList.add(ok?"answered-correct":"answered-wrong");
+  f.className="q-feedback "+(ok?"correct":"wrong");f.style.display="block";f.innerHTML=(ok?"✅ إجابة صحيحة — ":"❌ إجابة خاطئة — ")+esc(q.exp);
+}
+function model(i){
+  const q=ALL[i],c=$("c"+i),f=c.querySelector(".q-feedback"),done=i in st.ans;
+  c.querySelector(".show").style.display="none";
+  f.className="q-feedback "+(done&&!st.ok[i]?"wrong":"correct");f.style.display="block";
+  f.innerHTML=`<p dir="ltr"><b>Model answer:</b> ${esc(q.a)}</p><p dir="rtl">${esc(q.exp)}</p>`+(done?`<p dir="rtl"><b>${st.ok[i]?"✅ قيّمت إجابتك: صح":"❌ قيّمت إجابتك: غلط"}</b></p>`:`<p dir="rtl">قيّم إجابتك: <button class="rf" data-v="1">✅ صح</button> <button class="rf" data-v="0">❌ غلط</button></p>`);
+  if(done)c.classList.add(st.ok[i]?"answered-correct":"answered-wrong");
+  f.querySelectorAll("button").forEach(b=>b.onclick=()=>{st.ans[i]=1;st.ok[i]=b.dataset.v==="1";save();model(i);stats();});
+}
+function count(){const d=st.order.filter(i=>i in st.ans),c=d.filter(i=>st.ok[i]).length;return{d:d.length,c,w:d.length-c,t:st.order.length};}
+function clock(){$("sT").textContent="⏱ "+Math.floor(st.sec/60)+":"+String(st.sec%60).padStart(2,"0");}
+function stats(){
+  const s=count();$("sNum").textContent=s.d+"/"+s.t;$("sC").textContent="✅ "+s.c;$("sW").textContent="❌ "+s.w;
+  $("sP").textContent="📊 "+(s.d?Math.round(s.c/s.d*100):0)+"%";$("sFill").style.width=s.d/s.t*100+"%";
+  $("submitBtn").classList.toggle("locked",s.d<s.t);
+}
+function jump(i){$("mapOv").style.display="none";$("c"+i).scrollIntoView({behavior:"smooth"});}
+function openMap(){
+  let h=`<div class="mhead"><b>خريطة الأسئلة</b><button class="hbtn" id="mx">✕</button></div>`,last="";
+  st.order.forEach(i=>{const q=ALL[i];if(q.cat!==last){if(last)h+="</div>";last=q.cat;h+=`<div class="mgrp">${CATS[q.cat]}</div><div class="mgrid">`;}h+=`<button class="mcell ${i in st.ans?(st.ok[i]?"ok":"no"):""}" data-i="${i}">${q.n}</button>`;});
+  $("mapSheet").innerHTML=h+"</div>";$("mapOv").style.display="flex";
+  $("mx").onclick=()=>$("mapOv").style.display="none";
+  $("mapSheet").querySelectorAll(".mcell").forEach(b=>b.onclick=()=>jump(+b.dataset.i));
+}
+$("mapOv").onclick=e=>{if(e.target===$("mapOv"))$("mapOv").style.display="none";};
+function showResults(){
+  const s=count(),un=st.order.filter(i=>!(i in st.ans)),p=$("unPanel");
+  if(un.length){
+    p.style.display="block";p.innerHTML=`<div class="un-title">لسه فيه ${un.length} سؤال من غير إجابة</div><div class="un-chips">${un.map(i=>`<button class="un-chip" data-i="${i}">${CATS[ALL[i].cat]} ${ALL[i].n}</button>`).join("")}</div>`;
+    p.querySelectorAll("button").forEach(b=>b.onclick=()=>jump(+b.dataset.i));
+    p.classList.remove("flash");void p.offsetWidth;p.classList.add("flash");return;
+  }
+  clearInterval(timer);drop();
+  const pc=Math.round(s.c/s.t*100),L=2*Math.PI*70,r=$("resultsBox"),wrong=st.order.filter(i=>!st.ok[i]);
+  r.innerHTML=`<h2>النتيجة</h2><div class="score-ring"><svg width="160" height="160"><defs><linearGradient id="rg"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="ring-bg" cx="80" cy="80" r="70"/><circle class="ring-fg" cx="80" cy="80" r="70" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pc/100)}"/></svg><div class="score-center"><span class="big">${pc}%</span><span class="small">${s.c} / ${s.t}</span></div></div>
+<p class="result-msg">${pc>=85?"ممتاز! 🌟":pc>=60?"كويس، راجع الأخطاء 👍":"محتاج مراجعة، وهتتحسن 💪"}</p>
+<div class="stats-grid">${[["c",s.c,"صح"],["w",s.w,"غلط"],["p",pc+"%","النسبة"],["t",$("sT").textContent.slice(2),"الوقت"]].map(x=>`<div class="stat-card ${x[0]}"><div class="num">${x[1]}</div><div class="lbl">${x[2]}</div></div>`).join("")}</div>
+<button class="btn-re" id="re">🔁 أعد الاختبار</button>${wrong.length?'<button class="btn-wrong" id="rw">❌ أعد الأسئلة الغلط فقط</button>':""}<button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+<div class="review-section"><h3>مراجعة الإجابات</h3><div class="rev-filters"><button class="rf active" data-f="all">الكل</button><button class="rf" data-f="wrong">الغلط</button><button class="rf" data-f="right">الصح</button></div><div id="revList"></div></div>`;
+  const rev=f=>{$("revList").innerHTML=st.order.filter(i=>f==="all"||(f==="right")===st.ok[i]).map(i=>{const q=ALL[i],ok=st.ok[i];return`<div class="rev-item ${ok?"right":"wrong"}"><div class="rt" dir="ltr">${q.n}. ${esc(q.q)}</div>${q.cat==="essay"?`<div class="right-ans" dir="ltr">${esc(q.a)}</div>`:(ok?"":`<div class="yours" dir="ltr">✗ ${esc(q.opts[st.ans[i]])}</div>`)+`<div class="right-ans" dir="ltr">✓ ${esc(q.opts[q.c])}</div>`}<div class="exp" dir="rtl">${esc(q.exp)}</div></div>`;}).join("")||'<div class="rev-empty">مفيش أسئلة هنا</div>';};
+  r.querySelectorAll(".rf").forEach(b=>b.onclick=()=>{r.querySelectorAll(".rf").forEach(x=>x.classList.toggle("active",x===b));rev(b.dataset.f);});
+  rev("all");
+  const ids=st.order.slice();$("re").onclick=()=>startQuiz(ids);if(wrong.length)$("rw").onclick=()=>startQuiz(wrong);
+  r.style.display="block";$("cardsContainer").style.display="none";$("submitBtn").parentNode.style.display="none";scrollTo(0,0);
+}
+function goHome(){
+  clearInterval(timer);if(st&&count().d<st.order.length)save();
+  $("quizWrapper").style.display="none";$("stickyBar").style.display="none";$("startScreen").style.display="";drawResume();scrollTo(0,0);
+}
+drawCats();drawResume();
+$("catGroup").addEventListener("click",()=>$("qCount").textContent=pool().length);
+</script>
+</body>
+</html>
